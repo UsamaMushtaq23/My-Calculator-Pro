@@ -1,0 +1,169 @@
+import React, { useState } from 'react';
+import { View, Text, TouchableOpacity, StyleSheet, ScrollView } from 'react-native';
+
+export default function Index() {
+  const [expression, setExpression] = useState('');
+  const [result, setResult] = useState('');
+
+  const handlePress = (value: string) => {
+    setExpression(prev => prev + value);
+  };
+
+  const clear = () => {
+    setExpression('');
+    setResult('');
+  };
+
+  const backspace = () => {
+    setExpression(prev => prev.slice(0, -1));
+  };
+
+  const calculate = () => {
+    try {
+      let exp = expression.replace(/%/g, '/100');
+      const evalResult = eval(exp);
+      setResult(evalResult.toString());
+    } catch {
+      setResult('Error');
+    }
+  };
+
+  const renderButton = (value: string, style: any = {}) => (
+    <TouchableOpacity
+      style={[styles.button, style]}
+      onPress={() => handlePress(value)}
+    >
+      <Text style={styles.buttonText}>{value}</Text>
+    </TouchableOpacity>
+  );
+
+  return (
+    <View style={styles.container}>
+      
+      <View style={styles.display}>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+          <Text style={styles.expression}>{expression || '0'}</Text>
+        </ScrollView>
+        <Text style={styles.result}>{result}</Text>
+      </View>
+
+      <View style={styles.buttons}>
+
+        <View style={styles.row}>
+          <TouchableOpacity style={styles.controlBtn} onPress={clear}>
+            <Text style={styles.controlText}>C</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity style={styles.controlBtn} onPress={backspace}>
+            <Text style={styles.controlText}>⌫</Text>
+          </TouchableOpacity>
+
+          {renderButton('(')}
+          {renderButton(')')}
+        </View>
+
+        <View style={styles.row}>
+          {renderButton('7')}
+          {renderButton('8')}
+          {renderButton('9')}
+          {renderButton('/', styles.operator)}
+        </View>
+
+        <View style={styles.row}>
+          {renderButton('4')}
+          {renderButton('5')}
+          {renderButton('6')}
+          {renderButton('*', styles.operator)}
+        </View>
+
+        <View style={styles.row}>
+          {renderButton('1')}
+          {renderButton('2')}
+          {renderButton('3')}
+          {renderButton('-', styles.operator)}
+        </View>
+
+        <View style={styles.row}>
+          {renderButton('0')}
+          {renderButton('.')}
+          {renderButton('%')}
+          {renderButton('+', styles.operator)}
+        </View>
+
+        <View style={styles.row}>
+          <TouchableOpacity style={styles.equalBtn} onPress={calculate}>
+            <Text style={styles.equalText}>=</Text>
+          </TouchableOpacity>
+        </View>
+
+      </View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: '#121212',
+    justifyContent: 'flex-end',
+  },
+  display: {
+    padding: 15,
+    minHeight: 120,
+  },
+  expression: {
+    fontSize: 22,
+    color: '#bbb',
+  },
+  result: {
+    fontSize: 32,
+    color: '#fff',
+    textAlign: 'right',
+    marginTop: 8,
+  },
+  buttons: {
+    padding: 8,
+  },
+  row: {
+    flexDirection: 'row',
+  },
+  button: {
+    flex: 1,
+    margin: 4,
+    padding: 14,
+    backgroundColor: '#1f1f1f',
+    borderRadius: 10,
+    alignItems: 'center',
+  },
+  buttonText: {
+    fontSize: 18,
+    color: '#fff',
+  },
+  operator: {
+    backgroundColor: '#ff9500',
+  },
+  controlBtn: {
+    flex: 1,
+    margin: 4,
+    padding: 14,
+    backgroundColor: '#333',
+    borderRadius: 10,
+    alignItems: 'center',
+  },
+  controlText: {
+    color: '#ff3b30',
+    fontSize: 18,
+  },
+  equalBtn: {
+    flex: 1,
+    margin: 4,
+    padding: 16,
+    backgroundColor: '#34c759',
+    borderRadius: 10,
+    alignItems: 'center',
+  },
+  equalText: {
+    fontSize: 20,
+    color: '#fff',
+  },
+});
